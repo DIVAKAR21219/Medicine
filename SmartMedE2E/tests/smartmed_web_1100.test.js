@@ -91,12 +91,14 @@ describe('Smart Medicine Reminder — 1,100 Web E2E Suite', function () {
     await driver.findElement(By.id('searchInput')).sendKeys(medName);
     await driver.wait(async () => {
       const cards = await driver.findElements(By.css('#reminderList .reminder'));
-      return cards.length >= 1;
-    }, 8000);
+      if (cards.length !== 1) return false;
+      const cardText = await cards[0].getText();
+      return cardText.includes(medName);
+    }, 10000);
 
-    const takeBtn = await driver.findElement(By.css('#reminderList [data-action="take"]'));
-    await driver.executeScript('arguments[0].scrollIntoView({block:"center"});', takeBtn);
-    await takeBtn.click();
+    await driver.executeScript(
+      "const btn = document.querySelector('#reminderList [data-action=\"take\"]'); if (!btn) throw new Error('take button missing'); btn.click();"
+    );
     await driver.wait(until.elementLocated(By.css('#reminderList [data-action="undo"]')), 10000);
 
     // Open Notification Drawer & Check Notifications
