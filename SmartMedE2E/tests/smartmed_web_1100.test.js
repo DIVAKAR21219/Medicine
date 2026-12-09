@@ -90,10 +90,10 @@ describe('Smart Medicine Reminder — 1,100 Web E2E Suite', function () {
     // Filter to the created reminder, mark taken, and verify adherence stats
     await driver.findElement(By.id('searchInput')).sendKeys(medName);
     await driver.wait(async () => {
-      const cards = await driver.findElements(By.css('#reminderList .reminder'));
-      if (cards.length !== 1) return false;
-      const cardText = await cards[0].getText();
-      return cardText.includes(medName);
+      return driver.executeScript((name) => {
+        const cards = document.querySelectorAll('#reminderList .reminder');
+        return cards.length === 1 && cards[0].textContent.includes(name);
+      }, medName);
     }, 10000);
 
     await driver.executeScript(
