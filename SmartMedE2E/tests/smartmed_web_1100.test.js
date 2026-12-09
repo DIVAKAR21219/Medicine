@@ -97,10 +97,7 @@ describe('Smart Medicine Reminder — 1,100 Web E2E Suite', function () {
     const takeBtn = await driver.findElement(By.css('#reminderList [data-action="take"]'));
     await driver.executeScript('arguments[0].scrollIntoView({block:"center"});', takeBtn);
     await takeBtn.click();
-    await driver.wait(async () => {
-      const taken = await driver.findElement(By.id('takenCount')).getText();
-      return Number(taken) >= 1;
-    }, 10000);
+    await driver.wait(until.elementLocated(By.css('#reminderList [data-action="undo"]')), 10000);
 
     // Open Notification Drawer & Check Notifications
     await driver.findElement(By.id('alarmBellBtn')).click();
@@ -113,9 +110,13 @@ describe('Smart Medicine Reminder — 1,100 Web E2E Suite', function () {
     await driver.findElement(By.id('closeSettingsModalBtn')).click();
 
     // Clean up test reminder created by Selenium
-    const delBtn = await driver.findElement(By.css('#reminderList [data-action="delete"]'));
-    await driver.executeScript('arguments[0].scrollIntoView({block:"center"});', delBtn);
-    await delBtn.click();
+    await driver.executeScript(
+      "const btn = document.querySelector('#reminderList [data-action=\"delete\"]'); if (btn) btn.click();"
+    );
+    await driver.wait(async () => {
+      const cards = await driver.findElements(By.css('#reminderList .reminder'));
+      return cards.length === 0;
+    }, 8000);
     await driver.findElement(By.id('searchInput')).clear();
     await driver.sleep(400);
 
