@@ -1,0 +1,16 @@
+{
+  "name": "smartmed-appium",
+  "version": "1.0.0",
+  "description": "Node.js Appium End-to-End Mobile Test Suite for Smart Medicine Reminder Android App",
+  "scripts": {
+    "test": "mocha tests/android_e2e.test.js --reporter utils/excelReporter.js --timeout 180000"
+  },
+  "dependencies": {
+    "webdriverio": "^9.0.0"
+  },
+  "devDependencies": {
+    "appium": "^2.11.5",
+    "exceljs": "^4.4.0",
+    "mocha": "^10.7.3"
+  }
+}

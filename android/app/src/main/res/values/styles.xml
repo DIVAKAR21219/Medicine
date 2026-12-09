@@ -1,0 +1,13 @@
+<resources>
+    <style name="Theme.SmartMed" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_teal</item>
+        <item name="colorPrimaryDark">@color/brand_navy</item>
+        <item name="colorAccent">@color/brand_teal</item>
+        <item name="android:statusBarColor">@color/brand_navy</item>
+        <item name="android:windowBackground">@color/brand_bg</item>
+    </style>
+
+    <style name="Theme.SmartMed.Splash" parent="Theme.SmartMed">
+        <item name="android:windowBackground">@drawable/splash_background</item>
+    </style>
+</resources>

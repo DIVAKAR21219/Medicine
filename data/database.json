@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 2,
+  "reminders": [
+    {
+      "id": "a1315cc5-5971-4cea-8d91-0c934dffd764",
+      "name": "dollo 65",
+      "dose": "after meals after",
+      "category": "Tablet",
+      "time": "19:24",
+      "startDate": "2026-12-09",
+      "endDate": "",
+      "notes": "wear tablet",
+      "photoData": "",
+      "audioData": "",
+      "faceVerified": false,
+      "faceConfidence": 0,
+      "createdAt": "2026-12-09T13:52:40.544254600Z",
+      "updatedAt": "2026-12-09T13:52:40.544254600Z"
+    }
+  ],
+  "logs": [
+    {
+      "id": "75db3c00-3499-4091-891b-fe60ee6f32de",
+      "reminderId": "a1315cc5-5971-4cea-8d91-0c934dffd764",
+      "date": "2026-12-09",
+      "status": "taken",
+      "photoData": "",
+      "faceVerified": false,
+      "faceConfidence": 0,
+      "loggedAt": "2026-12-09T14:35:05.895886100Z"
+    }
+  ],
+  "faceProfile": null,
+  "settings": {
+    "caregiverName": "",
+    "caregiverPhone": "",
+    "alarmSound": true,
+    "voiceCallAlerts": true,
+    "requireFaceForDose": false
+  }
+}

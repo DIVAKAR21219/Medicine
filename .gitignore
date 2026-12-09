@@ -1,0 +1,13 @@
+backend/out/
+data/*.tmp
+*.log
+sources.txt
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+*.zip
+**/node_modules/
+SmartMedE2E/reports/
+SmartMedLoadTest/reports/
+SmartMedAppium/reports/

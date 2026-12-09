@@ -1,0 +1,4 @@
+backend/out
+data/*.tmp
+*.log
+.git

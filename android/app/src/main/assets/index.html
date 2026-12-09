@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Medicine Reminder — Personal Schedule &amp; Adherence Tracker</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">✚</span>
+      <div>
+        <span class="brand-name">Smart Medicine Reminder</span>
+        <span class="brand-sub">Personal Schedule, Voice Entry &amp; Face-Verified Adherence</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <span id="serverStatus" class="status-pill status-checking" title="Backend API status">Connecting…</span>
+
+      <button id="alarmBellBtn" class="icon-bell-btn" type="button" aria-expanded="false" aria-controls="notificationDrawer" title="Check medicine notifications &amp; alarms">
+        <span class="bell-symbol" aria-hidden="true">🔔</span>
+        <span class="bell-label">Alarms</span>
+        <span id="alarmBadge" class="alarm-badge" hidden>0</span>
+      </button>
+
+      <button id="faceProfileBtn" class="ghost-btn" type="button" title="Manage Face Recognition profile">
+        <span aria-hidden="true">👤</span> <span id="faceProfileBtnText">Face ID: Setup</span>
+      </button>
+
+      <button id="alertSettingsBtn" class="ghost-btn" type="button" title="Alert calling &amp; caregiver settings">
+        <span aria-hidden="true">📞</span> Call &amp; Alerts
+      </button>
+
+      <button id="notifyToggleBtn" class="ghost-btn" type="button" title="Enable browser alerts for due reminders">Alerts: Off</button>
+      <a class="ghost-btn" href="/api/export" download="smart-medicine-backup.json">Export JSON</a>
+    </div>
+  </header>
+
+  <!-- Notification Alarm Drawer -->
+  <aside id="notificationDrawer" class="notification-drawer" aria-label="Medicine notifications" hidden>
+    <div class="drawer-header">
+      <div>
+        <p class="eyebrow">ALARM &amp; NOTIFICATION CHECK</p>
+        <h3>Active Medicine Alerts</h3>
+      </div>
+      <button id="closeDrawerBtn" class="icon-close-btn" type="button" aria-label="Close notifications">✕</button>
+    </div>
+    <div class="drawer-toolbar">
+      <button id="checkNotificationsBtn" class="action-btn take-btn" type="button">🔔 Check Notifications Now</button>
+      <button id="testAlarmCallBtn" class="action-btn call-btn" type="button">📞 Test Alert Call</button>
+    </div>
+    <div id="notificationList" class="drawer-list" aria-live="polite"></div>
+  </aside>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-content">
+        <p class="eyebrow">YOUR DAILY HEALTH ROUTINE</p>
+        <h1>Never miss a <span>reminder.</span></h1>
+        <p class="hero-copy">Speak to enter medicines, verify doses with live face + medicine photo capture, and stay on schedule with alarm notifications &amp; voice alert calls.</p>
+      </div>
+      <div class="hero-aside">
+        <div class="adherence-badge">
+          <span class="adherence-label">TODAY'S ADHERENCE</span>
+          <strong id="adherenceRate">100%</strong>
+        </div>
+        <div class="hero-mark" aria-hidden="true">✚</div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Schedule summary">
+      <article class="stat-card">
+        <span class="stat-label">TOTAL REMINDERS</span>
+        <strong id="totalCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">DUE TODAY</span>
+        <strong id="todayCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">TAKEN TODAY</span>
+        <strong id="takenCount">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">SAVED MEDICINES</span>
+        <strong id="savedCount">0</strong>
+      </article>
+    </section>
+
+    <div class="content-grid">
+      <section class="panel form-panel" aria-labelledby="formTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PERSONAL SCHEDULE</p>
+            <h2 id="formTitle">Add a reminder</h2>
+          </div>
+          <div class="heading-tools">
+            <button id="voiceEntryBtn" class="voice-btn" type="button" title="Speak medicine details to fill the form">
+              <span aria-hidden="true">🎤</span> Speak Medicine
+            </button>
+            <span id="formHeadingIcon" class="heading-icon" aria-hidden="true">＋</span>
+          </div>
+        </div>
+
+        <p id="voiceStatus" class="voice-status" aria-live="polite" hidden></p>
+
+        <form id="medicineForm" novalidate>
+          <input type="hidden" id="editingId" name="editingId" value="">
+          <input type="hidden" id="formPhotoData" name="formPhotoData" value="">
+          <input type="hidden" id="formAudioData" name="formAudioData" value="">
+          <input type="hidden" id="formFaceVerified" name="formFaceVerified" value="false">
+          <input type="hidden" id="formFaceConfidence" name="formFaceConfidence" value="0">
+
+          <label for="medicineName">Medicine name</label>
+          <div class="input-with-btn">
+            <input id="medicineName" name="medicineName" type="text" placeholder="e.g. Paracetamol or speak details" required maxlength="60">
+            <button id="speakFormBtn" class="mini-icon-btn" type="button" title="Read entered medicine aloud" aria-label="Read entered medicine aloud">🔊</button>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label for="dose">Dose / instructions</label>
+              <input id="dose" name="dose" type="text" placeholder="e.g. 1 tablet after meal" maxlength="50">
+            </div>
+            <div>
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="Tablet">Tablet</option>
+                <option value="Capsule">Capsule</option>
+                <option value="Syrup">Syrup</option>
+                <option value="Injection">Injection</option>
+                <option value="Drops">Drops</option>
+                <option value="Inhaler">Inhaler</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="three-col">
+            <div>
+              <label for="time">Reminder time</label>
+              <input id="time" name="time" type="time" required>
+            </div>
+            <div>
+              <label for="startDate">Start date</label>
+              <input id="startDate" name="startDate" type="date" required>
+            </div>
+            <div>
+              <label for="endDate">End date</label>
+              <input id="endDate" name="endDate" type="date">
+            </div>
+          </div>
+
+          <label for="notes">Notes (optional)</label>
+          <textarea id="notes" name="notes" rows="2" placeholder="Any notes from your prescription..." maxlength="180"></textarea>
+
+          <!-- Live Face + Medicine Photo Capture Section -->
+          <div class="photo-capture-box">
+            <div class="photo-capture-header">
+              <div>
+                <strong>Live Face &amp; Medicine Photo (Optional)</strong>
+                <span class="photo-capture-sub">Capture live camera photo holding your medicine with face verification</span>
+              </div>
+              <button id="openCameraForFormBtn" class="action-btn take-btn" type="button">📷 Live Camera</button>
+            </div>
+            <div id="formPhotoPreviewWrap" class="form-photo-preview" hidden>
+              <img id="formPhotoPreviewImg" src="" alt="Captured live face and medicine photo">
+              <div class="form-photo-meta">
+                <span id="formPhotoBadge" class="badge badge-taken">Live Photo Attached</span>
+                <button id="clearFormPhotoBtn" class="action-btn delete-btn" type="button">Remove Photo</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Record Personal Audio Note Section -->
+          <div class="photo-capture-box audio-capture-box">
+            <div class="photo-capture-header">
+              <div>
+                <strong>Record Audio Note (Optional)</strong>
+                <span class="photo-capture-sub">Record a voice memo from yourself or your caregiver (up to 60s)</span>
+              </div>
+              <div class="audio-record-controls">
+                <span id="audioRecordTimer" class="badge badge-cat" hidden>00:00</span>
+                <button id="recordAudioBtn" class="action-btn call-btn" type="button">🎙️ Record Audio</button>
+              </div>
+            </div>
+            <div id="formAudioPreviewWrap" class="form-audio-preview" hidden>
+              <audio id="formAudioPreview" controls preload="metadata"></audio>
+              <button id="clearFormAudioBtn" class="action-btn delete-btn" type="button">Remove Audio</button>
+            </div>
+          </div>
+
+          <p id="formError" class="form-error" role="alert" hidden></p>
+
+          <div class="form-actions">
+            <button id="submitBtn" class="primary-btn" type="submit">＋ Save reminder</button>
+            <button id="cancelEditBtn" class="secondary-btn" type="button" hidden>Cancel edit</button>
+          </div>
+          <p class="form-note">Tip: Click <strong>Speak Medicine</strong> and say e.g. <em>"Amoxicillin 500 mg capsule at 8:30 pm after food"</em>.</p>
+        </form>
+      </section>
+
+      <section class="panel list-panel" aria-labelledby="listTitle">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR MEDICINE PLAN</p>
+            <h2 id="listTitle">Schedule &amp; daily doses</h2>
+          </div>
+          <span class="pill" id="dateLabel">Today</span>
+        </div>
+
+        <div class="toolbar">
+          <input id="searchInput" class="search" type="search" placeholder="Search medicine, dose, category, or notes..." aria-label="Search medicines">
+          <select id="filterSelect" aria-label="Filter reminders">
+            <option value="all">All reminders</option>
+            <option value="today">Due today</option>
+            <option value="pending">Pending today</option>
+            <option value="taken">Taken today</option>
+            <option value="upcoming">Upcoming</option>
+            <option value="ended">Ended</option>
+          </select>
+        </div>
+
+        <div id="reminderList" class="reminder-list" aria-live="polite">
+          <div class="empty-state">
+            <span aria-hidden="true">✚</span>
+            <h3>Loading schedule…</h3>
+            <p>Connecting to local server.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section class="notice">
+      <strong>Important:</strong> This app only helps you remember a schedule. It does not recommend medicines, doses, or treatment. Follow the prescription and ask a healthcare professional or trusted caregiver if you are unsure. Do not change or stop a medicine based on this app.
+    </section>
+  </main>
+
+  <footer>Smart Medicine Reminder · Full-Stack Local Web App · Data stored locally in <code>data/database.json</code></footer>
+
+  <!-- Live Camera & Face Recognition Modal -->
+  <div id="cameraModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cameraModalTitle" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">BIOMETRIC VERIFICATION &amp; LIVE CAPTURE</p>
+          <h3 id="cameraModalTitle">Face Recognition &amp; Live Medicine Photo</h3>
+        </div>
+        <button id="closeCameraModalBtn" class="icon-close-btn" type="button" aria-label="Close camera">✕</button>
+      </div>
+
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+        <canvas id="cameraOverlay"></canvas>
+      </div>
+
+      <div class="camera-status-bar">
+        <span id="cameraFaceStatus" class="status-pill status-checking">Starting camera…</span>
+        <span id="cameraEnrolledInfo" class="camera-enrolled-text">No face profile enrolled yet.</span>
+      </div>
+
+      <div class="camera-enroll-row">
+        <input id="faceProfileLabel" type="text" maxlength="40" placeholder="Your name for Face ID (e.g. Patient)">
+        <button id="enrollFaceBtn" class="action-btn edit-btn" type="button">👤 Enroll / Update Face ID</button>
+        <button id="deleteFaceBtn" class="action-btn delete-btn" type="button" hidden>Reset Face ID</button>
+      </div>
+
+      <div class="modal-actions">
+        <button id="capturePhotoBtn" class="primary-btn" type="button">📸 Capture Live Photo with Medicine</button>
+        <button id="cancelCameraBtn" class="secondary-btn" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Alert Call Modal -->
+  <div id="alertCallModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alertCallTitle" hidden>
+    <div class="modal-card call-card">
+      <div class="call-pulse-ring" aria-hidden="true">📞</div>
+      <p class="eyebrow call-eyebrow">INCOMING MEDICINE ALERT CALL</p>
+      <h3 id="alertCallTitle">Time for your medicine</h3>
+      <p id="alertCallBody" class="call-details"></p>
+      <img id="alertCallPhoto" class="call-photo" src="" alt="Reminder medicine photo" hidden>
+      <audio id="alertCallAudio" class="call-audio" controls preload="metadata" hidden></audio>
+
+      <div class="call-actions">
+        <button id="callAnswerTakeBtn" class="primary-btn" type="button">✓ Answer &amp; Mark Taken</button>
+        <button id="callVerifyFaceBtn" class="action-btn edit-btn call-action-wide" type="button">📷 Answer with Face + Medicine Photo</button>
+        <div class="call-secondary-row">
+          <button id="callSnoozeBtn" class="secondary-btn" type="button">⏰ Snooze 5 min</button>
+          <a id="callCaregiverLink" class="action-btn call-btn" href="#" hidden>📞 Call Caregiver</a>
+          <button id="callDismissBtn" class="action-btn delete-btn" type="button">Dismiss</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Call & Caregiver Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow">ALERT CALLING &amp; PREFERENCES</p>
+          <h3 id="settingsModalTitle">Alarm &amp; Calling Settings</h3>
+        </div>
+        <button id="closeSettingsModalBtn" class="icon-close-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+
+      <form id="settingsForm" class="settings-form">
+        <label for="caregiverName">Caregiver / Emergency Contact Name</label>
+        <input id="caregiverName" type="text" maxlength="60" placeholder="e.g. Dr. Sharma or Family Caregiver">
+
+        <label for="caregiverPhone">Caregiver Phone Number (for quick tel: call)</label>
+        <input id="caregiverPhone" type="tel" maxlength="24" placeholder="e.g. +91 98765 43210">
+
+        <label class="checkbox-row">
+          <input id="settingAlarmSound" type="checkbox" checked>
+          <span>Play alarm chime sound for notifications</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="settingVoiceCall" type="checkbox" checked>
+          <span>Launch ringing voice alert call when a dose is due</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input id="settingRequireFace" type="checkbox">
+          <span>Prompt live face &amp; medicine verification when marking taken</span>
+        </label>
+
+        <div class="modal-actions">
+          <button class="primary-btn" type="submit">Save Settings</button>
+          <button id="triggerManualCallBtn" class="action-btn call-btn" type="button">📞 Test Alert Call Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox Preview Modal -->
+  <div id="photoViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="photoViewerTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="photoViewerTitle">Captured Live Photo</h3>
+        <button id="closePhotoViewerBtn" class="icon-close-btn" type="button" aria-label="Close photo preview">✕</button>
+      </div>
+      <img id="photoViewerImg" class="viewer-img" src="" alt="Captured live medicine photo">
+      <p id="photoViewerMeta" class="photo-viewer-meta"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

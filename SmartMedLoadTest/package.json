@@ -1,0 +1,11 @@
+{
+  "name": "smartmed-load-test",
+  "version": "1.0.0",
+  "description": "Grafana k6 100-VU 1-Minute Baseline/Load Test Suite with Excel and HTML Reporting",
+  "scripts": {
+    "report": "node generate-load-report.js"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0"
+  }
+}

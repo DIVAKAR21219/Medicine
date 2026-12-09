@@ -1,0 +1,13 @@
+{
+  "name": "smartmed-e2e",
+  "version": "1.0.0",
+  "description": "1,100-case Selenium WebDriver E2E Test Suite with Excel and HTML Reporters for Smart Medicine Reminder",
+  "scripts": {
+    "test": "mocha tests/smartmed_web_1100.test.js --reporter utils/excelReporter.js --timeout 60000"
+  },
+  "devDependencies": {
+    "exceljs": "^4.4.0",
+    "mocha": "^10.7.3",
+    "selenium-webdriver": "^4.25.0"
+  }
+}
